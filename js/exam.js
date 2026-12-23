@@ -77,7 +77,7 @@ function sum(){
 const stop=()=>{clearInterval(clock);clock=0;n=-1;save()};
 async function view(r,still){
  root.dataset.v='exam';root.dataset.w='home';
- if(!bank){$('#main').innerHTML='<p class="msg">กำลังเปิดข้อสอบ</p>';try{await load()}catch(e){if(still())$('#main').innerHTML='<p class="msg">เปิดคลังข้อสอบไม่ได้ ลองโหลดหน้าใหม่อีกครั้ง</p>';return}if(!still())return}
+ if(!bank){$('#main').innerHTML='<p class="msg">กำลังเปิดข้อสอบ</p>';try{await load()}catch(e){if(still()){$('#main').innerHTML='<p class="msg">เปิดคลังข้อสอบไม่ได้ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง<button type="button">ลองอีกครั้ง</button></p>';$('.msg button').onclick=()=>view(r,still)}return}if(!still())return}
  const m=r.match(/^exam-([1-5])$/);if(r==='exam-sum')return sum();if(!m||!set())return home();
  n=m[1]-1;root.dataset.w=ORDER[n];draw();top(`ข้อ ${n+1} ${WARD[ORDER[n]][0]}`,true);
  clock=setInterval(()=>{if(document.hidden||n<0)return;const st=set().c[n];if(st.end||st.p<st.r)return;st.t++;if(st.t%5===0)save();bar()},1000);

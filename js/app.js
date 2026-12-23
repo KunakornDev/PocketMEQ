@@ -26,7 +26,7 @@ async function go(r,o={}){
  root.dataset.w=f?f.c.ward:w||'home';root.dataset.v=f?'topic':w?'ward':'home';if(f||w)tocW=root.dataset.w;
  halt();P=[];SG=[];cur=-1;hurry=false;Test.stop();toc(false);if(x){ch=sec=null;$('#bar').hidden=true;drawToc();await Test.view(r,()=>route===r);return}
  if(!f){ch=sec=null;w?ward(w):home();return}
- ch=f.c;sec=f.s;if(!Book.data[ch.id]){$('#main').innerHTML='<p class="msg">กำลังเปิดบทเรียน</p>';try{await load(ch)}catch(e){if(route===key(f.c,f.s))$('#main').innerHTML='<p class="msg">เปิดบทนี้ไม่ได้ ลองโหลดหน้าใหม่อีกครั้ง</p>';return}if(route!==key(f.c,f.s))return}
+ ch=f.c;sec=f.s;if(!Book.data[ch.id]){$('#main').innerHTML='<p class="msg">กำลังเปิดบทเรียน</p>';try{await load(ch)}catch(e){if(route===key(f.c,f.s)){$('#main').innerHTML='<p class="msg">เปิดบทนี้ไม่ได้ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง<button type="button">ลองอีกครั้ง</button></p>';$('.msg button').onclick=()=>go(route,o)}return}if(route!==key(f.c,f.s))return}
  topic(o);
 }
 const load=c=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=c.file;s.onload=()=>Book.data[c.id]?ok():no();s.onerror=no;document.body.append(s)});
@@ -87,7 +87,7 @@ function topic(o){
  if(T.views){Stage.build($('.stage'),T.views);$('.fo').onclick=()=>{mem.fold=$('.stage').classList.toggle('fold');save();if(cur>0)show(cur,sub)}}
  const sp=$('.steps'),ac=$('.steps [aria-current]');sp.scrollLeft=ac.offsetLeft-sp.clientWidth/2+ac.offsetWidth/2;
  const rc=!!T.recall;P=[$('.hd h1'),...$$('.lec p'),...$$('.qa .q,.qa .a')];SG=P.map(segs);P.forEach((p,i)=>{if(!p.closest('.qa'))p.onclick=()=>state==='idle'?mark(i,true):play(i)});
- const at=o.at??(route===mem.last?Math.min(mem.at||0,P.length-1):0);mem.last=route;save();
+ const at=o.at??(route===mem.last?Math.min(mem.at||0,P.length-1):0);mem.last=route;mem.at=Math.max(0,at);save();
  $('#bar').hidden=!P.length;$('#seek').max=Math.max(1,P.length-1);$('#seek').value=0;cur=-1;$$('.hd h1,.lec p,.lec span,.qa span').forEach(e=>e.classList.remove('on'));scrollTo(0,0);drawToc();
  if(P.length){if(at>0&&!o.play){cur=at;$('#seek').value=at}tell();if(o.play)play(Math.max(0,at))}
 }
@@ -98,9 +98,10 @@ const stage=()=>$('.stage');
 const wt=Voice.wt;
 // every pointing step of a paragraph: which words, which part, and the share of the paragraph read before it
 const segs=p=>{const L=[];let t=0;for(const s of p.matches('.lec p')?$$('span',p):[p]){const c=(s.dataset.c||'').split('|'),w=wt(Speech.fix(s.textContent));c.forEach((x,k)=>L.push({s,c:x,at:t+w*k/c.length}));t+=w}L.w=t||1;return L};
-const show=(i,k)=>{sub=k;const g=SG[i]?.[k],s=stage();$$('.lec span.on').forEach(e=>e!==g?.s&&e.classList.remove('on'));if(!g)return;if(g.s.closest('.lec')){g.s.classList.add('on');keep(g.s)}if(s)Stage.point(s,i?g.c:'')};
-const keep=e=>{const s=stage(),wide=innerWidth>=860,off=s&&!wide?52+s.offsetHeight+10:70,r=e.getBoundingClientRect(),low=innerHeight-$('#bar').offsetHeight-8;
- if(r.top<off||r.bottom>low){let y=r.top-off-10;if(s&&wide)y=Math.min(y,s.parentElement.getBoundingClientRect().bottom-s.offsetHeight-66);if(Math.abs(y)>4)scrollTo({top:scrollY+y,behavior:calm?'auto':'smooth'})}};
+const show=(i,k)=>{sub=k;const g=SG[i]?.[k],s=stage();$$('.lec span.on').forEach(e=>e!==g?.s&&e.classList.remove('on'));if(!g)return;if(s)Stage.point(s,i?g.c:'');if(g.s.closest('.lec')){g.s.classList.add('on');keep(g.s)}}; // the picture first: a longer caption makes it taller, and keep() measures it
+const WIDE=matchMedia('(min-width:860px),(orientation:landscape) and (max-height:500px) and (min-width:560px)'); // picture beside the words: same rule as in app.css
+const keep=e=>{const s=stage(),wide=WIDE.matches,hd=getComputedStyle($('#top')).position==='sticky'?52:0,off=s&&!wide?hd+s.offsetHeight+10:hd+18,r=e.getBoundingClientRect(),low=innerHeight-$('#bar').offsetHeight-8,b=s&&wide&&s.getBoundingClientRect(),cut=b&&b.bottom>low+4&&b.top>hd+16; // cut: the player covers the foot of the picture
+ if(r.top<off||r.bottom>low||cut){let y=r.top-off-10;if(cut&&r.top>=off)y=Math.min(y,b.top-hd-12);if(b)y=Math.max(Math.min(y,s.parentElement.getBoundingClientRect().bottom-s.offsetHeight-hd-14),Math.min(r.bottom-low+6,r.top-off-10));if(Math.abs(y)>4)scrollTo({top:scrollY+y,behavior:calm?'auto':'smooth'})}};
 const opened=i=>{const d=P[i]?.closest('.qa details');if(d&&P[i].className.includes('a'))d.open=true};
 const tell=m=>$('#now').textContent=m||(own&&!sound?'แตะรูปลำโพงเพื่อเปิดเสียง':Voice.kind==='silent'?(Voice.why==='novoice'?'เครื่องนี้ไม่มีเสียงไทย แตะรูปลำโพงเพื่อดูวิธีแก้':'ปิดเสียงอยู่ กดเล่นเพื่อดูลูกศรเดินตามข้อความ'):Voice.kind==='device'&&!spoke?'ถ้าไม่ได้ยิน แตะรูปลำโพง':sec?sec[1]:'');
 function mark(i,quiet){

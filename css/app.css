@@ -19,7 +19,7 @@ h1,h2,h3{font-family:var(--head-font);font-weight:600;line-height:1.25;margin:0;
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}a{color:var(--head)}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--head);outline-offset:2px}main:focus{outline:0}
 .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none;padding:0}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.msg{padding:32px 0;color:var(--mute)}
+.msg{padding:32px 0;color:var(--mute)}#main>.msg{padding-inline:max(18px,4vw)}.msg button{display:block;margin-top:14px;padding:8px 22px;border:2px solid var(--head);border-radius:24px;font-weight:600;color:var(--head)}
 .wrap{max-width:1000px;margin:auto;padding-inline:max(18px,4vw)}
 /* ---------- top bar ---------- */
 #top{position:sticky;top:0;z-index:6;height:var(--top);display:flex;align-items:center;gap:4px;padding-inline:6px 10px;background:var(--bg)}
@@ -34,7 +34,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .secs a:not([aria-current]):hover{background:var(--tint)}.secs [aria-current]{background:var(--deep);color:#fff;font-weight:600}
 .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}.dot svg{width:14px;height:14px;fill:none;stroke:var(--bg);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}.done .dot{background:var(--head);border-color:var(--head)}.done .dot svg{opacity:1}
 .allch{display:block;padding:14px 8px;font-size:16px}
-@media(max-width:1179px){#toc{position:fixed;inset:0 auto 0 0;width:min(350px,90vw);z-index:9;transform:translateX(-102%);visibility:hidden;transition:transform .22s,visibility .22s}#toc.open{transform:none;visibility:visible}#veil{position:fixed;inset:0;background:#0008;z-index:8}}
+@media(max-width:1179px){#toc{position:fixed;inset:0 auto 0 0;width:min(350px,90vw);z-index:9;transform:translateX(-102%);visibility:hidden;transition:transform .22s,visibility .22s}#toc.open{transform:none;visibility:visible;transition:transform .22s,visibility 0s}#veil{position:fixed;inset:0;background:#0008;z-index:8}}
 @media(min-width:1180px){[data-v=topic] #app{display:grid;grid-template-columns:320px minmax(0,1fr)}[data-v=topic] #toc{position:sticky;top:var(--top);height:calc(100vh - var(--top));border-right:1px solid var(--line)}[data-v=topic] #menu{display:none}#top{padding-left:18px}:root:not([data-v=topic]) #toc:not(.open){display:none}:root:not([data-v=topic]) #toc{position:fixed;inset:0 auto 0 0;width:350px;z-index:9}:root:not([data-v=topic]) #veil{position:fixed;inset:0;background:#0008;z-index:8}}
 /* ---------- home: six ward doors ---------- */
 .ask{padding-block:clamp(10px,3vw,34px) 20px;max-width:none}.ask h1{font-size:clamp(32px,8.4vw,56px);line-height:1.15}.ask p{color:var(--mute);line-height:1.6;margin-top:4px;max-width:60ch}
@@ -160,3 +160,9 @@ textarea{display:block;width:100%;margin-top:10px;font:inherit;line-height:1.7;c
 body{overflow-wrap:break-word}
 /* the question of a review card: .q above belongs to the mock exam */
 .qa .q{margin-top:0;scroll-margin-top:0}
+/* a phone held sideways: the picture beside the words, the top bar scrolls away, a lower player */
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px){:root{--top:0px}#top{position:relative;height:48px}#toc{top:0}.hd{padding-top:6px}.hd h1{font-size:25px}.steps{padding-block:6px 9px}.topic{padding-bottom:96px}
+.pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;align-items:start;margin-top:10px}.stage{top:8px;margin:0;border-radius:14px;overflow:hidden;box-shadow:none}.vs,.vs.tall{height:calc(100vh - 176px);height:calc(100svh - 176px)}.cap{padding:4px 6px 4px 14px}.cap b{min-height:28px;padding:2px 0}.cap .fo{height:32px;min-height:32px}.tabs button{min-height:32px}
+#seek{height:16px}#bar{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}#pp{width:44px;height:44px}.xb{padding-block:6px calc(6px + env(safe-area-inset-bottom,0px))}.xb button{min-height:44px;padding-block:8px}}
+/* a short phone: a lower picture leaves room for the words */
+@media(orientation:portrait) and (max-height:640px){.vs{height:min(calc(100vw/var(--r)),30svh)}.vs.tall{height:30svh}.cap b{min-height:30px;padding:2px 0}.tabs button{min-height:34px}.stage{margin-bottom:12px}}

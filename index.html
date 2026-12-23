@@ -3,8 +3,9 @@
 <title>Pocket MEQ</title>
 <meta name="claude:search" content="Thai and English course site for the MEQ part of the Thai medical licensing exam. A voice teaches disease by disease while an arrow points at the matching answer on a board, a body figure or an exam film; progress is remembered on the device. Wards obgyn (pink), sx (green), med (blue), ped (yellow), ortho (violet) and ebm. Also a random mock exam: five progressive cases, one per ward, with timer, model answers, a self-marked checklist and a score.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a2b33'/%3E%3Ctext x='32' y='41' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%23ffe08a'%3EMEQ%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Mitr:wght@500;600&display=swap">
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head><body>
 <header id="top"><button id="menu" class="ic" aria-label="เปิดสารบัญ" aria-expanded="false" aria-controls="toc"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><a href="#home" id="brand">Pocket MEQ</a><a id="where" href="#home" hidden></a><button id="aa" aria-label="ขนาดตัวอักษร" hidden>ก<sup>+</sup></button></header>
 <div id="veil" hidden></div>
@@ -24,7 +25,7 @@
 <script src="js/device-voice.js?v=4"></script>
 <script>/* a browser too old for js/device-voice.js: every page still opens, without a voice */if(typeof DeviceVoice==='undefined')self.DeviceVoice={can:false,fails:0,usable:()=>false,listed:async()=>{},pick:()=>null,all:()=>[],help(){alert('เบราว์เซอร์นี้เก่าเกินกว่าจะอ่านออกเสียงได้ กรุณาอัปเดตเครื่องหรือเบราว์เซอร์')},button(after){const b=document.createElement('button');b.id='dv';b.type='button';b.className='ic';b.setAttribute('aria-label','ทำไมไม่มีเสียง');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg>';b.onclick=DeviceVoice.help;after.after(b)},watch(){},wt:t=>t.length}</script>
 <script src="js/voice.js?v=4"></script>
-<script src="js/exam.js?v=2"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/exam.js?v=3"></script>
+<script src="js/app.js?v=7"></script>
 <script src="chapters/list.js"></script>
 </body></html>
