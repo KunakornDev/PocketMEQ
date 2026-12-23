@@ -66,13 +66,13 @@ function step(){
 }
 // ---------- result ----------
 function sum(){
- const s=set();if(!s||next()>=0){location.hash='exam';return}
+ const s=set();if(!s||next()>=0){location.replace('#exam');return}
  const R=s.ids.map((id,i)=>({c:by(id),s:s.c[i],m:marks(by(id),s.c[i])})),got=R.reduce((a,r)=>a+r.m.pc,0)/5,t=R.reduce((a,r)=>a+r.s.t,0);
  $('#main').innerHTML=`<section class="xset"><div class="wrap"><h1>ผลรวม ${Math.round(got)}%</h1><p>เฉลี่ยจาก 5 ข้อ คะแนนเท่ากันทุกข้อ${t>59?` ใช้เวลาตอบรวม ${Math.round(t/60)} นาที`:''}</p>
  <ol class="bars">${R.map((r,i)=>`<li data-w="${r.c.w}"><a href="#exam-${i+1}"><b>${WARD[r.c.w][0]}</b><span class="tr"><i style="width:${Math.max(r.m.pc,2)}%"></i></span><em>${r.m.pc}%</em></a></li>`).join('')}</ol>
  <div class="acts"><button id="deal" class="big">สุ่มชุดใหม่</button></div></div></section>
  <section class="list wrap"><h2>ข้อ ★ ที่ยังขาด</h2><p class="lead">เรียงจากวอร์ดที่ได้คะแนนน้อย</p>${[...R].sort((a,b)=>a.m.pc-b.m.pc).map(r=>{const l=find(`d${r.c.ch.replace('.','-')}`);return`<details class="miss" data-w="${r.c.w}"><summary><b>${WARD[r.c.w][0]}</b><span>${esc(r.c.cc)}</span><em>${r.m.miss.length} ข้อ</em></summary>${r.m.miss.length?`<ul>${r.m.miss.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>ตอบข้อ ★ ครบทุกข้อ</p>'}${l?`<a class="alt" href="#${l.c.id}-${l.s[0]}">ฟังบทเรียน ${esc(l.c.title)}</a>`:''}</details>`}).join('')}</section>`;
- $('#deal').onclick=()=>{deal();location.hash='exam'};top('ผลรวม',true);
+ $('#deal').onclick=()=>{deal();location.replace('#exam')};top('ผลรวม',true);
 }
 const stop=()=>{clearInterval(clock);clock=0;n=-1;save()};
 async function view(r,still){

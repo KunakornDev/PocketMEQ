@@ -8,16 +8,23 @@ const SHORT={why:'เข้าใจโรค',dx:'Dx',hx:'Hx และ PE',ix:'
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='pocketmeq:v1';
 const ICON={play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/>'},tick='<span class="dot"><svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg></span>';
 let mem={done:{},last:'',at:0,rate:1,fs:0,fold:false};try{mem={...mem,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+// a saved value of the wrong shape (an old version, an interrupted save) goes back to its default, so it can never stop a page from opening
+const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),tidy=()=>{for(const k of['done','xs'])if(!obj(mem[k]))mem[k]={};if(typeof mem.last!=='string')mem.last='';if(!(mem.at>=0))mem.at=0;if(![.8,1,1.2,1.4].includes(mem.rate))mem.rate=1;if(![0,1,2].includes(mem.fs))mem.fs=0;
+ if(!obj(mem.xo))delete mem.xo;const x=mem.x;if(!(obj(x)&&Array.isArray(x.ids)&&Array.isArray(x.c)&&x.ids.length===5&&x.c.length===5&&x.c.every(s=>obj(s)&&obj(s.a)&&obj(s.k)&&s.p>=0&&s.r>=0&&s.t>=0)))delete mem.x};tidy();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
-let SG=[],route='',ch=null,sec=null,P=[],cur=-1,run=0,state='idle',own=false,sound=true,rate=mem.rate||1,mpc=Voice.MS/rate,heard=0,sub=0,tm=[],query='',spoke=false;
+let hurry=false,SG=[],route='',ch=null,sec=null,P=[],cur=-1,run=0,state='idle',own=false,sound=true,rate=mem.rate||1,mpc=Voice.MS/rate,heard=0,sub=0,tm=[],query='',spoke=false;
+// the site open in two tabs: take over what the other tab saved, so that neither wipes the other's progress. A case being answered here keeps its own answers
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;const x=mem.x;try{Object.assign(mem,JSON.parse(e.newValue))}catch(e){return}if(/^exam-/.test(route)&&x)mem.x=x;tidy()});
 // ---------- routes: #exam and its pages (js/exam.js), #home, #ob (a ward), #d1-1 (a disease), #d1-1-mx (one part of it) ----------
 const secs=c=>c.sections,key=(c,s)=>`${c.id}-${s[0]}`,isDone=k=>!!mem.done[k];
 const find=r=>{const i=r.lastIndexOf('-'),a=Book.chapters.some(c=>c.id===r)?r:r.slice(0,i),b=a===r?'':r.slice(i+1),c=Book.chapters.find(c=>c.id===a);if(!c)return null;return{c,s:secs(c).find(s=>s[0]===b)||secs(c)[0]}};
 const near=d=>{const L=Book.chapters.flatMap(c=>secs(c).map(s=>({c,s}))),i=L.findIndex(x=>x.c===ch&&x.s===sec);return L[i+d]};
+// r = the address asked for, k = the page it stands for. An address already in the bar is corrected in place, so the back button never returns to it
+const addr=(r,k)=>{const h=location.hash.slice(1);if(h===k)return;if(h===r||!h)try{history.replaceState(null,'','#'+k);return}catch(e){}location.hash=k};
 async function go(r,o={}){
- r=r||'home';const f=!/^exam/.test(r)&&find(r),w=!f&&WARD[r]?r:'';route=f?key(f.c,f.s):w||'home';if(location.hash.slice(1)!==route)location.hash=route;
+ r=r||'home';const x=/^exam/.test(r),f=!x&&find(r),w=!f&&Object.hasOwn(WARD,r)?r:'';route=x?r:f?key(f.c,f.s):w||'home';addr(r,route);
  root.dataset.w=f?f.c.ward:w||'home';root.dataset.v=f?'topic':w?'ward':'home';if(f||w)tocW=root.dataset.w;
- halt();Test.stop();toc(false);if(/^exam/.test(r)){ch=sec=null;route=r;location.hash=r;$('#bar').hidden=true;drawToc();await Test.view(r,()=>route===r);return}
+ halt();P=[];SG=[];cur=-1;hurry=false;Test.stop();toc(false);if(x){ch=sec=null;$('#bar').hidden=true;drawToc();await Test.view(r,()=>route===r);return}
  if(!f){ch=sec=null;w?ward(w):home();return}
  ch=f.c;sec=f.s;if(!Book.data[ch.id]){$('#main').innerHTML='<p class="msg">กำลังเปิดบทเรียน</p>';try{await load(ch)}catch(e){if(route===key(f.c,f.s))$('#main').innerHTML='<p class="msg">เปิดบทนี้ไม่ได้ ลองโหลดหน้าใหม่อีกครั้ง</p>';return}if(route!==key(f.c,f.s))return}
  topic(o);
@@ -33,7 +40,7 @@ const drawToc=()=>{const t=$('#toc'),p=Book.parts.find(p=>p.id===tocW);t.dataset
 const toc=o=>{const t=$('#toc'),was=t.classList.contains('open');t.classList.toggle('open',o);$('#veil').hidden=!o;$('#menu').setAttribute('aria-expanded',o);if(o)(t.querySelector('[aria-current]')||t.querySelector('summary'))?.focus();else if(was)$('#menu').focus()};
 $('#menu').onclick=()=>toc(!$('#toc').classList.contains('open'));$('#veil').onclick=()=>toc(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#toc').classList.contains('open')){e.preventDefault();toc(false)}});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();go(a.getAttribute('href').slice(1),{play:a.dataset.play!=null})});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();go(a.getAttribute('href').slice(1),{play:a.dataset.play!=null})});
 // ---------- home and ward pages ----------
 const mins=c=>Math.max(1,Math.round(c.sec/60)),PLAY=`<svg viewBox="0 0 24 24">${ICON.play}</svg>`;
 const row=(c,q)=>{const li=items(c,q),p=pct(c);if(q&&!li)return'';return`<details class="chap" data-w="${c.ward}" ${q?'open':''}><summary><span class="face">${Draw.icon(c.pic)}</span><span><b>${esc(c.title)}</b><small>${c.x?`<span class="${c.x>3?'hot':''}">ออกสอบ ${c.x} ครั้ง</span>`:''}<span>${mins(c)} นาที</span>${p?`<span class="pct" role="img" aria-label="เรียนแล้ว ${p}%"><i style="width:${p}%"></i></span>`:''}</small></span></summary><ol class="secs">${li}</ol></details>`};
@@ -68,6 +75,7 @@ const note=()=>{const e=$('#note');if(e)e.hidden=!(Voice.kind==='silent'&&Voice.
 const pieces=t=>t.split(/(?=\{)/).map(s=>{const m=s.match(/^\{([^}]*)\}([\s\S]*)$/);return[m?m[1]:'',m?m[2]:s]}).filter(x=>x[1].trim()||x[0]);
 const para=(k,t)=>{const L=pieces(t),li=L.length>3&&L.filter(x=>x[1].trim().length>13).length>=L.length*.7,lead=/^$|:all$|^bd:\d+$/.test(L[0]?.[0].split('|')[0]);return`<p class="${k}${li?' li':''}">${L.map(([c,x],i)=>`<span data-c="${c}"${li&&!i&&lead?' class="ld"':''}>${esc(x)}</span>`).join('')}</p>`};
 function topic(o){
+ if(hurry){o={...o,play:true};hurry=false}
  const D=Book.data[ch.id],T=D.topics[sec[0]]||{},n=secs(ch).indexOf(sec),pv=near(-1),nx=near(1);
  document.title=`${sec[1]} | Pocket MEQ`;const wh=$('#where');wh.hidden=false;wh.href='#'+ch.ward;wh.textContent=WARD[ch.ward][0];$('#aa').hidden=false;
  const text=(T.text||[]).map(([k,t])=>para(k,t)).join('');
@@ -104,17 +112,19 @@ function mark(i,quiet){
 const icon=()=>{const p=state==='speaking';$('#pp svg').innerHTML=p?ICON.pause:ICON.play;$('#pp').setAttribute('aria-label',p?'หยุดชั่วคราว':'เล่น')};
 function halt(){run++;tm.forEach(clearTimeout);if(state!=='idle')Voice.stop();state='idle';icon()}
 const WHY={rate_limited:'ฟังไปเยอะแล้ว ระบบขอพักเสียงสักครู่ กดถัดไปเพื่อดูรูปต่อได้',busy:'ไมค์กำลังใช้งานอยู่ ปิดก่อนแล้วกดเล่นใหม่',no_gesture:'แตะเล่นอีกครั้ง',unavailable:'เสียงไม่ออก แตะรูปลำโพงเพื่อดูวิธีแก้',upstream_error:'เสียงสะดุด กดเล่นต่อได้'};
+// a page still being opened has no lines yet: play pressed at that moment is remembered (hurry) and starts as soon as the page is there
 async function play(i){
+ if(!P.length){hurry=true;tell('กำลังเปิดบทเรียน');return}
  const my=++run,here=route;if(Voice.kind==='wait')tell('กำลังเตรียมเสียง');await Voice.ready;if(my!==run)return;
  const L=P.slice(i).map((p,k)=>({text:say(i+k),id:String(i+k),gapBeforeMs:p.classList.contains('a')?2000:p.classList.contains('q')?1000:i+k===1?600:i+k?420:0}));
  mark(i);tell();
  try{await Voice.speak(L,{rate});if(my!==run)return;mem.done[here]=1;mem.at=0;save();const n=near(1);if(n)await go(key(n.c,n.s),{play:true,at:0});else{drawToc();cur=-1;P.forEach(p=>p.classList.remove('on'));tell('จบครบทุกโรคแล้ว')}}
  catch(e){if(my!==run)return;state='idle';icon();const c=e?.code;if(c==='not_granted'){Voice.off();await Voice.ready;tell()}else{tell(own&&!sound?'':WHY[c]);if(c==='unavailable'&&Voice.kind!=='claude')DeviceVoice.help()}}
 }
-const step=d=>{const i=Math.min(P.length-1,Math.max(0,cur<0?0:cur+d));state==='idle'?mark(i,true):play(i)};
+const step=d=>{if(!P.length)return;const i=Math.min(P.length-1,Math.max(0,cur<0?0:cur+d));state==='idle'?mark(i,true):play(i)};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#pp').onclick=()=>state==='paused'?Voice.resume():state==='speaking'?Voice.pause():play(Math.max(0,cur));
-$('#seek').onchange=e=>{const i=+e.target.value;state==='idle'?mark(i,true):play(i)};
+$('#seek').onchange=e=>{if(!P.length)return;const i=+e.target.value;state==='idle'?mark(i,true):play(i)};
 $('#sp').textContent=rate+'×';$('#sp').onclick=()=>{const r=[1,1.2,1.4,.8],o=rate;rate=r[(r.indexOf(rate)+1)%4];mpc*=o/rate;mem.rate=rate;save();$('#sp').textContent=rate+'×';Voice.setRate(rate)};
 Voice.on.state=s=>{state=s;icon()};
 Voice.on.line=id=>{const i=+id;if(i>=P.length)return;if(!spoke){spoke=true;tell()}if(cur>0&&cur!==i&&heard>1500&&!P[cur].closest('.qa'))mpc=(mpc+heard/SG[cur].w)/2;heard=0;mark(i)};

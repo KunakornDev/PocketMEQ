@@ -104,7 +104,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .cap .fo{width:40px;height:40px;min-height:40px}.cap .fo svg{width:22px;height:22px;transition:transform .2s}.fold .cap .fo svg{transform:rotate(180deg)}
 .tabs{flex:1 0 100%;order:-1;display:flex;gap:6px;padding-right:calc(max(16px,3vw) - 6px)}.tabs button{flex:1;background:#ffffff26;border-radius:10px;font:500 14.5px/1.25 var(--head-font);padding:4px 6px;min-height:38px}.tabs [aria-pressed=true]{background:#fff;color:var(--deep)}
 .view.board{overflow-y:auto;align-items:start;padding:4px max(16px,3vw) 14px;overscroll-behavior:contain}
-.brd{display:grid;align-content:start}.brd>div{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:8px 10px;align-items:start;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--deep) 18%,transparent)}.brd>div:first-child{border:0}
+.brd{display:grid;align-content:start}.brd>div{display:grid;grid-template-columns:var(--lc,5.6em) minmax(0,1fr);gap:8px 10px;align-items:start;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--deep) 18%,transparent)}.brd>div:first-child{border:0}
 .brd b{font:500 14.5px/1.35 var(--head-font);color:var(--deep);padding-top:5px;overflow-wrap:anywhere}.brd p{display:flex;flex-wrap:wrap;gap:6px}
 .brd span{background:#fff;border-radius:9px;padding:4px 10px;font-size:15px;line-height:1.45;font-weight:500;color:#21191d}
 .brd .st{background:var(--field);color:var(--night);font-weight:600}.brd .st::before{content:"★ ";color:var(--deep)}.brd .one{grid-template-columns:minmax(0,1fr)}
@@ -154,3 +154,9 @@ textarea{display:block;width:100%;margin-top:10px;font:inherit;line-height:1.7;c
 .miss{border-bottom:1px solid var(--line);padding:4px 0}.miss summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;line-height:1.5}.miss summary::-webkit-details-marker{display:none}.miss summary b{font:600 18px/1.2 var(--head-font);color:var(--head)}.miss em{font-style:normal;color:var(--mute);font-size:16px}.miss ul{padding-left:20px;display:grid;gap:7px;line-height:1.65;margin:4px 0 0}.miss li::marker{content:'★  ';color:var(--head)}.miss .alt{margin-bottom:16px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pg .ok{background:var(--field)}:root:not([data-theme=light]) .pg .now{background:#fff}:root:not([data-theme=light]) .pg i{background:#ffffff40}:root:not([data-theme=light]) .total .alt{background:var(--night)}}
 @media(min-width:1080px){[data-v=home] #main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}[data-v=home] #main>:nth-child(n+3){grid-column:1/-1}[data-v=home] .ask{margin:0;padding-block:0 26px;align-self:center;width:100%}[data-v=home] .wrap.list{width:100%}.xcard{min-height:240px;grid-template-columns:minmax(0,1fr) 46%}.xcard svg{max-height:none}}
+
+/* narrow phones: the player's message gets a line of its own, so the help for a silent voice is never cut off */
+@media(max-width:420px){#bar .row{flex-wrap:wrap;justify-content:space-between}#bar #now{order:-1;flex:1 0 100%;max-height:2.7em;text-align:center}}
+body{overflow-wrap:break-word}
+/* the question of a review card: .q above belongs to the mock exam */
+.qa .q{margin-top:0;scroll-margin-top:0}

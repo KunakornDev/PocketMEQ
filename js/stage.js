@@ -2,7 +2,7 @@
 const Stage=(()=>{
 const E=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const LAY={Specific:'lsp',Supportive:'lsu',Monitoring:'lmo'};
-const board=v=>`<div class="brd">${v.rows.map((r,i)=>`<div class="${LAY[r[0]]||''}${r[0]?'':' one'}" data-r="${i+1}">${r[0]?`<b>${E(r[0])}</b>`:''}<p>${r.slice(1).map((c,j)=>`<span data-k="${i+1}.${j+1} ${i+1}" ${c[0]==='★'?'class="st"':''}>${E(c.replace(/^★\s*/,''))}</span>`).join('')}</p></div>`).join('')}</div>`;
+const board=v=>`<div class="brd" style="--lc:${Math.max(5.6,...v.rows.flatMap(r=>String(r[0]).match(/[A-Za-z]+/g)||[]).map(w=>w.length/2))}em">${v.rows.map((r,i)=>`<div class="${LAY[r[0]]||''}${r[0]?'':' one'}" data-r="${i+1}">${r[0]?`<b>${E(r[0])}</b>`:''}<p>${r.slice(1).map((c,j)=>`<span data-k="${i+1}.${j+1} ${i+1}" ${c[0]==='★'?'class="st"':''}>${E(c.replace(/^★\s*/,''))}</span>`).join('')}</p></div>`).join('')}</div>`;
 const photo=v=>`<svg viewBox="0 0 ${v.w} ${v.h}" role="img" aria-label="${E(v.title)}"><image href="img/${v.src}.jpg" width="${v.w}" height="${v.h}"/><path class="shade" data-box="M0 0H${v.w}V${v.h}H0Z"/>${Object.entries(v.hot).map(([k,h])=>`<path data-k="${k}" d="${el(h[1]*v.w/100,h[2]*v.h/100,h[3]*v.w/100,h[4]*v.h/100)}"/>`).join('')}</svg>`;
 const el=(x,y,a,b)=>`M${(x-a).toFixed(1)} ${y.toFixed(1)}a${a.toFixed(1)} ${b.toFixed(1)} 0 1 0 ${(2*a).toFixed(1)} 0a${a.toFixed(1)} ${b.toFixed(1)} 0 1 0 ${(-2*a).toFixed(1)} 0Z`;
 function build(st,V){
@@ -10,6 +10,7 @@ function build(st,V){
  st.innerHTML=`<div class="vs ${N.some(n=>V[n].t!=='photo')?'tall':''}">${N.map(n=>{const v=V[n];return`<div class="view ${v.t}" data-n="${n}">${v.t==='board'?board(v):v.t==='body'?Draw.body(v.fig,v.items):photo(v)}</div>`}).join('')}<div class="ptr" aria-hidden="true"><span class="ring"></span><svg viewBox="0 0 34 42"><path d="M3 2L30 25L18 26L25 39L18 41L12 28L3 36Z" stroke-width="2.500" stroke-linejoin="round"/></svg></div></div><div class="cap">${N.length>1?`<div class="tabs">${N.map(n=>`<button data-v="${n}">${E(V[n].name)}</button>`).join('')}</div>`:''}<b></b><button class="ic fo" aria-label="ย่อหรือขยายภาพ"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>`;
  st.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>point(st,b.dataset.v+':all'));
  st.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('click',()=>point(st,e.closest('.view').dataset.n+':'+e.dataset.k.split(' ')[0])));
+ const fit=()=>st.querySelectorAll('.lb text').forEach(t=>{t.removeAttribute('textLength');if(t.getComputedTextLength()>111){t.setAttribute('textLength',111);t.setAttribute('lengthAdjust','spacingAndGlyphs')}});fit();document.fonts?.ready.then(fit);
  point(st,N[0]+':all')}
 function label(v,k){if(!k||k==='all')return v.title||v.name;if(v.t==='photo')return v.hot[k]?.[0]||v.title;if(v.t==='body')return(v.items.find(i=>i[0]===k)||v.items[+k.split('_')[1]]||[0,v.name])[1];const[r,c]=k.split('.').map(Number),R=v.rows[r-1];return R?(c?(R[0]?R[0]+': ':'')+R[c]:R[0]||v.name).replace('★ ','').replace('★',''):v.name}
 function point(st,cue){
