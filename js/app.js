@@ -92,7 +92,7 @@ const show=(i,k)=>{sub=k;const g=SG[i]?.[k],s=stage();$$('.lec span.on').forEach
 const keep=e=>{const s=stage(),wide=innerWidth>=860,off=s&&!wide?52+s.offsetHeight+10:70,r=e.getBoundingClientRect(),low=innerHeight-$('#bar').offsetHeight-8;
  if(r.top<off||r.bottom>low){let y=r.top-off-10;if(s&&wide)y=Math.min(y,s.parentElement.getBoundingClientRect().bottom-s.offsetHeight-66);if(Math.abs(y)>4)scrollTo({top:scrollY+y,behavior:calm?'auto':'smooth'})}};
 const opened=i=>{const d=P[i]?.closest('.qa details');if(d&&P[i].className.includes('a'))d.open=true};
-const tell=m=>$('#now').textContent=m||(own&&!sound?'แตะรูปลำโพงเพื่อเปิดเสียง':Voice.kind==='silent'?(Voice.why==='novoice'?'ไม่มีเสียงไทย เปิดใน Safari หรือ Chrome':'ปิดเสียงอยู่ กดเล่นเพื่อดูลูกศรเดินตามข้อความ'):Voice.kind==='device'&&!spoke?'ถ้าไม่ได้ยิน ให้ปิดโหมดเงียบของเครื่อง':sec?sec[1]:'');
+const tell=m=>$('#now').textContent=m||(own&&!sound?'แตะรูปลำโพงเพื่อเปิดเสียง':Voice.kind==='silent'?(Voice.why==='novoice'?'เครื่องนี้ไม่มีเสียงไทย แตะรูปลำโพงเพื่อดูวิธีแก้':'ปิดเสียงอยู่ กดเล่นเพื่อดูลูกศรเดินตามข้อความ'):Voice.kind==='device'&&!spoke?'ถ้าไม่ได้ยิน แตะรูปลำโพง':sec?sec[1]:'');
 function mark(i,quiet){
  tm.forEach(clearTimeout);tm=[];P.forEach((p,k)=>p.classList.toggle('on',k===i&&!p.closest('.lec')));cur=i;$('#seek').value=i;mem.at=i;mem.last=route;save();opened(i);
  if(!i){show(0,0);scrollTo({top:0,behavior:calm?'auto':'smooth'});return}
@@ -101,13 +101,13 @@ function mark(i,quiet){
 }
 const icon=()=>{const p=state==='speaking';$('#pp svg').innerHTML=p?ICON.pause:ICON.play;$('#pp').setAttribute('aria-label',p?'หยุดชั่วคราว':'เล่น')};
 function halt(){run++;tm.forEach(clearTimeout);if(state!=='idle')Voice.stop();state='idle';icon()}
-const WHY={rate_limited:'ฟังไปเยอะแล้ว ระบบขอพักเสียงสักครู่ กดถัดไปเพื่อดูรูปต่อได้',busy:'ไมค์กำลังใช้งานอยู่ ปิดก่อนแล้วกดเล่นใหม่',no_gesture:'แตะเล่นอีกครั้ง',unavailable:'ตอนนี้เสียงใช้ไม่ได้ กดถัดไปเพื่อดูรูปได้',upstream_error:'เสียงสะดุด กดเล่นต่อได้'};
+const WHY={rate_limited:'ฟังไปเยอะแล้ว ระบบขอพักเสียงสักครู่ กดถัดไปเพื่อดูรูปต่อได้',busy:'ไมค์กำลังใช้งานอยู่ ปิดก่อนแล้วกดเล่นใหม่',no_gesture:'แตะเล่นอีกครั้ง',unavailable:'เสียงไม่ออก แตะรูปลำโพงเพื่อดูวิธีแก้',upstream_error:'เสียงสะดุด กดเล่นต่อได้'};
 async function play(i){
  const my=++run,here=route;if(Voice.kind==='wait')tell('กำลังเตรียมเสียง');await Voice.ready;if(my!==run)return;
  const L=P.slice(i).map((p,k)=>({text:say(i+k),id:String(i+k),gapBeforeMs:p.classList.contains('a')?2000:p.classList.contains('q')?1000:i+k===1?600:i+k?420:0}));
  mark(i);tell();
  try{await Voice.speak(L,{rate});if(my!==run)return;mem.done[here]=1;mem.at=0;save();const n=near(1);if(n)await go(key(n.c,n.s),{play:true,at:0});else{drawToc();cur=-1;P.forEach(p=>p.classList.remove('on'));tell('จบครบทุกโรคแล้ว')}}
- catch(e){if(my!==run)return;state='idle';icon();const c=e?.code;if(c==='not_granted'){Voice.off();await Voice.ready;tell()}else tell(own&&!sound?'':WHY[c])}
+ catch(e){if(my!==run)return;state='idle';icon();const c=e?.code;if(c==='not_granted'){Voice.off();await Voice.ready;tell()}else{tell(own&&!sound?'':WHY[c]);if(c==='unavailable'&&Voice.kind!=='claude')DeviceVoice.help()}}
 }
 const step=d=>{const i=Math.min(P.length-1,Math.max(0,cur<0?0:cur+d));state==='idle'?mark(i,true):play(i)};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
@@ -120,7 +120,7 @@ Voice.on.line=id=>{const i=+id;if(i>=P.length)return;if(!spoke){spoke=true;tell(
 Voice.on.position=(id,ms,share)=>{if(+id!==cur||!P[cur])return;heard=ms;const g=SG[cur],w=share==null?ms/mpc:share*g.w;let k=sub;while(k+1<g.length&&g[k+1].at<=w)k++;if(k>sub)show(cur,k)};
 Voice.on.sound=v=>{sound=v;tell()};
 Voice.on.busy=()=>state!=='idle';
-const slot=async()=>{const s=$('#slot');s.hidden=false;own=await Voice.button(s);s.hidden=!own;if(own)sound=false;note();if(sec&&state==='idle')tell()};
+const slot=async()=>{const s=$('#slot');s.hidden=false;own=await Voice.button(s);s.hidden=!own;if(own)sound=false;else if(Voice.kind!=='claude')DeviceVoice.button(s,{halt});note();if(sec&&state==='idle')tell()};
 Voice.on.kind=slot;Voice.ready.then(slot);
 return{start(){go(location.hash.slice(1)||'home')}}
 })();
