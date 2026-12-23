@@ -22,11 +22,11 @@ const near=d=>{const L=Book.chapters.flatMap(c=>secs(c).map(s=>({c,s}))),i=L.fin
 // r = the address asked for, k = the page it stands for. An address already in the bar is corrected in place, so the back button never returns to it
 const addr=(r,k)=>{const h=location.hash.slice(1);if(h===k)return;if(h===r||!h)try{history.replaceState(null,'','#'+k);return}catch(e){}location.hash=k};
 async function go(r,o={}){
- r=r||'home';const x=/^exam/.test(r),f=!x&&find(r),w=!f&&Object.hasOwn(WARD,r)?r:'';route=x?r:f?key(f.c,f.s):w||'home';addr(r,route);
+ r=r||'home';document.querySelectorAll('dialog[open]').forEach(d=>d.close());const x=/^exam/.test(r),f=!x&&find(r),w=!f&&Object.hasOwn(WARD,r)?r:'';route=x?r:f?key(f.c,f.s):w||'home';addr(r,route);
  root.dataset.w=f?f.c.ward:w||'home';root.dataset.v=f?'topic':w?'ward':'home';if(f||w)tocW=root.dataset.w;
  halt();P=[];SG=[];cur=-1;hurry=false;Test.stop();toc(false);if(x){ch=sec=null;$('#bar').hidden=true;drawToc();await Test.view(r,()=>route===r);return}
  if(!f){ch=sec=null;w?ward(w):home();return}
- ch=f.c;sec=f.s;if(!Book.data[ch.id]){$('#main').innerHTML='<p class="msg">กำลังเปิดบทเรียน</p>';try{await load(ch)}catch(e){if(route===key(f.c,f.s)){$('#main').innerHTML='<p class="msg">เปิดบทนี้ไม่ได้ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง<button type="button">ลองอีกครั้ง</button></p>';$('.msg button').onclick=()=>go(route,o)}return}if(route!==key(f.c,f.s))return}
+ ch=f.c;sec=f.s;if(!Book.data[ch.id]){$('#main').innerHTML='<p class="msg">กำลังเปิดบทเรียน</p>';try{await load(ch)}catch(e){hurry=false;if(route===key(f.c,f.s)){$('#bar').hidden=true;$('#main').innerHTML='<p class="msg">เปิดบทนี้ไม่ได้ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง<button type="button">ลองอีกครั้ง</button></p>';$('.msg button').onclick=()=>go(route,o)}return}if(route!==key(f.c,f.s))return}
  topic(o);
 }
 const load=c=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=c.file;s.onload=()=>Book.data[c.id]?ok():no();s.onerror=no;document.body.append(s)});

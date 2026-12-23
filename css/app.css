@@ -166,3 +166,5 @@ body{overflow-wrap:break-word}
 #seek{height:16px}#bar{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}#pp{width:44px;height:44px}.xb{padding-block:6px calc(6px + env(safe-area-inset-bottom,0px))}.xb button{min-height:44px;padding-block:8px}}
 /* a short phone: a lower picture leaves room for the words */
 @media(orientation:portrait) and (max-height:640px){.vs{height:min(calc(100vw/var(--r)),30svh)}.vs.tall{height:30svh}.cap b{min-height:30px;padding:2px 0}.tabs button{min-height:34px}.stage{margin-bottom:12px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* a phone held sideways must not blow up the letters */
+@media(max-width:420px){.turn a{font-size:15.5px;padding-inline:12px}}

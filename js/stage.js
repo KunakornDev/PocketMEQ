@@ -11,6 +11,7 @@ function build(st,V){
  st.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>point(st,b.dataset.v+':all'));
  st.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('click',()=>point(st,e.closest('.view').dataset.n+':'+e.dataset.k.split(' ')[0])));
  const fit=()=>st.querySelectorAll('.lb text').forEach(t=>{t.removeAttribute('textLength');if(t.getComputedTextLength()>111){t.setAttribute('textLength',111);t.setAttribute('lengthAdjust','spacingAndGlyphs')}});fit();document.fonts?.ready.then(fit);
+ st.querySelectorAll('.view.board').forEach(e=>{e.tabIndex=0;e.setAttribute('role','group');e.setAttribute('aria-label',V[e.dataset.n].title||V[e.dataset.n].name)}); // a board taller than its box can be scrolled with the keyboard too
  point(st,N[0]+':all')}
 function label(v,k){if(!k||k==='all')return v.title||v.name;if(v.t==='photo')return v.hot[k]?.[0]||v.title;if(v.t==='body')return(v.items.find(i=>i[0]===k)||v.items[+k.split('_')[1]]||[0,v.name])[1];const[r,c]=k.split('.').map(Number),R=v.rows[r-1];return R?(c?(R[0]?R[0]+': ':'')+R[c]:R[0]||v.name).replace('★ ','').replace('★',''):v.name}
 function point(st,cue){

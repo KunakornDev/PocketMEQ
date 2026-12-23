@@ -4,7 +4,7 @@ const Exam=({$,$$,esc,WARD,mem,save,calm,root,find})=>{
 const ORDER=['ob','sx','med','ped','ort'],LIMIT=1200;
 let bank=null,clock=0,n=-1;
 const load=()=>bank?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='exam/bank.js';s.onload=()=>{bank=window.BANK;bank?ok():no()};s.onerror=()=>{s.remove();no()};document.body.append(s)});
-const by=id=>bank.find(c=>c.id===id),set=()=>mem.x&&mem.x.ids&&mem.x.ids.every(by)?mem.x:null;
+const by=id=>bank.find(c=>c.id===id),set=()=>mem.x&&mem.x.ids&&mem.x.ids.every((id,i)=>by(id)?.w===ORDER[i])?mem.x:null;
 const opt=()=>mem.xo||(mem.xo={late:false,timed:true});
 // ---------- drawing a set: cases not yet seen come first ----------
 const deal=()=>{const seen=mem.xs||(mem.xs={}),old=set()?.ids||[];
