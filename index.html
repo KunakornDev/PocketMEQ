@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="th" data-w="home"><head><meta charset="utf-8">
+<title>Pocket MEQ</title>
+<meta name="claude:search" content="Thai and English course site for the MEQ part of the Thai medical licensing exam. A voice teaches disease by disease while an arrow points at the matching answer on a board, a body figure or an exam film; progress is remembered on the device. Wards obgyn (pink), sx (green), med (blue), ped (yellow), ortho (violet) and ebm. Also a random mock exam: five progressive cases, one per ward, with timer, model answers, a self-marked checklist and a score.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Mitr:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<header id="top"><button id="menu" class="ic" aria-label="เปิดสารบัญ" aria-expanded="false" aria-controls="toc"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><a href="#home" id="brand">Pocket MEQ</a><a id="where" href="#home" hidden></a><button id="aa" aria-label="ขนาดตัวอักษร" hidden>ก<sup>+</sup></button></header>
+<div id="veil" hidden></div>
+<div id="app"><aside id="toc" aria-label="สารบัญ"></aside><main id="main" tabindex="-1"><p class="msg">กำลังเปิดบทเรียน</p></main></div>
+<div id="bar" role="region" aria-label="ตัวเล่นเสียง" hidden>
+ <input type="range" id="seek" min="0" value="0" aria-label="ตำแหน่งในหัวข้อ">
+ <div class="row"><span id="slot" hidden></span><p id="now" role="status"></p>
+ <button id="prev" class="ic" aria-label="ประโยคก่อน"><svg viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM6 6v12"/></svg></button>
+ <button id="pp" class="ic" aria-label="เล่น"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+ <button id="next" class="ic" aria-label="ประโยคถัดไป"><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></svg></button>
+ <button id="sp" aria-label="ความเร็วเสียง">1×</button></div>
+</div>
+<script src="js/icons.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/exam.js"></script>
+<script src="js/app.js"></script>
+<script src="chapters/list.js"></script>
+</body></html>
